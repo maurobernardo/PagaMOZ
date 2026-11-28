@@ -5,7 +5,7 @@ import { Alert } from "../../components/ui";
 import { Avatar } from "../../components/avatar";
 import { shortName, type Me as FullMe } from "../../lib/me";
 import { Image } from "expo-image";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Platform, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BrandMark, categoryIcon, LogoMark } from "../../components/brand";
@@ -44,6 +44,11 @@ export default function Home() {
   const [code, setCode] = useState("");
   const [codeErr, setCodeErr] = useState("");
   const [scanMsg, setScanMsg] = useState("");
+  useEffect(() => {
+    if (!scanMsg) return;
+    const id = setTimeout(() => setScanMsg(""), 10_000); // aviso da fotografia: some sozinho
+    return () => clearTimeout(id);
+  }, [scanMsg]);
   const [bills, setBills] = useState<Bills | null>(null);
 
   const loadMe = useCallback(() => {
@@ -161,8 +166,6 @@ export default function Home() {
         </View>
       </View>
 
-      {offline ? <Alert tone="info">{t("Sem internet: a mostrar a última lista guardada. Pagar precisa de rede.")}</Alert> : null}
-      {scanMsg ? <Alert>{scanMsg}</Alert> : null}
       {/* Cartão sobreposto */}
       <Pressable accessibilityRole="button" onPress={() => router.push(last ? `/pagamento/${last.reference}` : "/servicos")}
         style={({ pressed }) => ({ marginTop: -46, backgroundColor: C.surface, borderRadius: R.card, padding: 16, flexDirection: "row", alignItems: "center", gap: 14, transform: [{ scale: pressed ? 0.985 : 1 }], ...shadow() })}>
@@ -176,6 +179,8 @@ export default function Home() {
         </View>
         <ChevronRight size={20} color={C.ink} />
       </Pressable>
+      {offline ? <Alert tone="info">{t("Sem internet: a mostrar a última lista guardada. Pagar precisa de rede.")}</Alert> : null}
+      {scanMsg ? <Alert>{scanMsg}</Alert> : null}
 
 
       {next.length ? (
