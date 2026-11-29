@@ -33,11 +33,10 @@ services:
     networks: { default: { aliases: [pagamoz-redis] } }
     healthcheck: { test: ["CMD", "redis-cli", "ping"], interval: 5s, retries: 10 }
     restart: unless-stopped
-  api:
+  # Nomes únicos: na rede partilhada o Docker regista o nome do serviço, e "api"/"web" já são do terramoz.
+  pagamoz-api:
     <<: *api
-    networks:
-      default: {}
-      proxy: { aliases: [pagamoz-api] }
+    networks: [default, proxy]
     command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi -b 0.0.0.0:8000 -w 3 --timeout 60"
   worker:
     <<: *api
@@ -45,7 +44,7 @@ services:
   beat:
     <<: *api
     command: celery -A config beat -l info
-  web:
+  pagamoz-web:
     build:
       context: ../..
       dockerfile: infra/prod/web.Dockerfile
@@ -53,8 +52,7 @@ services:
     environment: { API_URL: "https://${DOMAIN}" }
     # Dentro do VPS o nome do servidor resolve para 127.0.1.1; a web tem de ir pelo IP público (o Caddy).
     extra_hosts: ["${DOMAIN}:${PUBLIC_IP}"]
-    networks:
-      proxy: { aliases: [pagamoz-web] }
+    networks: [proxy]
     restart: unless-stopped
 
 volumes: { pg: {}, media: {} }
