@@ -15,6 +15,11 @@ export const metadata: Metadata = {
   title: { default: "PagaMOZ: pague serviços sem ir ao balcão", template: "%s · PagaMOZ" },
   description: "Pague água, energia, impostos, propinas e documentos num só lugar e receba um comprovativo verificável.",
   applicationName: "PagaMOZ",
+  // O endereço do próprio PagaMOZ: nunca deixa um motor de busca atribuir estas páginas a outro domínio.
+  metadataBase: new URL(process.env.PUBLIC_SITE_URL ?? "https://srv2066467.hstgr.cloud"),
+  alternates: { canonical: "./" },
+  // Demonstração (pagamentos simulados): fora do Google até haver domínio próprio. SITE_INDEX=1 para abrir.
+  robots: process.env.SITE_INDEX === "1" ? { index: true, follow: true } : { index: false, follow: false },
 };
 
 export const viewport: Viewport = { themeColor: "#0b0b0c", width: "device-width", initialScale: 1 };
